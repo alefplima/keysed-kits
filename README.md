@@ -15,12 +15,24 @@ Requisitos: minSdk 24 e `mavenCentral()` (já vem nos projetos novos do Android 
 
 **Documentação completa, com caso de uso, código, imagem e problemas comuns de cada recurso:** [DeviceKit](devicekit/README.md) · [UtilKit](utilkit/README.md).
 
-<p align="center"><img src="docs/06_app_completo.png" width="360" alt="App de exemplo com quatro cartões: foto e localização (DeviceKit), máscaras, dinheiro e Pix (UtilKit)"></p>
+### O mesmo app em XML e em Compose
 
-O app acima é o módulo `exemplo`, feito do jeito clássico: layout em XML ([`activity_main.xml`](exemplo/src/main/res/layout/activity_main.xml)) e ViewBinding na [`MainActivity`](exemplo/src/main/java/br/com/keysed/kits/exemplo/MainActivity.kt). As libs não dependem de Compose nem de XML: funcionam com qualquer um dos dois. A imagem foi gerada pelo teste do app, sem emulador:
+As libs não dependem de nenhum dos dois: funcionam com layout XML e com Jetpack Compose. O repositório traz o mesmo app de exemplo feito dos dois jeitos:
+
+| Layout XML + ViewBinding (módulo `exemplo`) | Jetpack Compose (módulo `exemplo-compose`) |
+|---|---|
+| <img src="docs/06_app_completo.png" width="330" alt="App de exemplo em layout XML"> | <img src="docs/compose_01_app_completo.png" width="330" alt="O mesmo app em Jetpack Compose"> |
+| [`activity_main.xml`](exemplo/src/main/res/layout/activity_main.xml) · [`MainActivity.kt`](exemplo/src/main/java/br/com/keysed/kits/exemplo/MainActivity.kt) | [`Tela.kt`](exemplo-compose/src/main/java/br/com/keysed/kits/compose/Tela.kt) · [`MainActivity.kt`](exemplo-compose/src/main/java/br/com/keysed/kits/compose/MainActivity.kt) |
+
+O que muda em Compose:
+- **Nada nas kits de câmera, permissão, localização e Bluetooth.** Elas continuam sendo propriedades da `Activity`, porque o Android exige registrar esses pedidos antes de a tela aparecer. A `Activity` guarda o resultado em `mutableStateOf`, e a tela redesenha sozinha.
+- **Internet:** `NetworkKit.observe(context).collectAsStateWithLifecycle(...)` em vez de `NetworkKit.watch`.
+- **Máscara:** `Mask.CPF.apply(texto)` dentro do `onValueChange`, em vez de `editText.mask(Mask.CPF)`.
+
+As imagens foram geradas pelos testes dos dois apps, sem emulador:
 
 ```
-./gradlew :exemplo:testDebugUnitTest -Proborazzi.test.record=true   # atualiza docs/*.png
+./gradlew :exemplo:testDebugUnitTest :exemplo-compose:testDebugUnitTest -Proborazzi.test.record=true   # atualiza docs/*.png
 ```
 
 ## DeviceKit em 30 segundos
@@ -50,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         NetworkKit.watch(this) { s -> faixa.isVisible = !s.online }          // 1.1: internet de verdade, Wi-Fi ou dados
 
-        bluetooth.scan(seconds = 5) { r ->                                   // 1.1: val bluetooth = BluetoothKit(this)
+        bluetooth.scan(seconds = 5) { r ->                                   // 1.1: private val bluetooth = BluetoothKit(this)
             if (r is BluetoothScanResult.Found) r.devices.firstOrNull()?.name
         }
     }

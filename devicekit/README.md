@@ -22,6 +22,8 @@ Requisitos: minSdk 24 e `mavenCentral()` (já vem nos projetos novos do Android 
 
 <p align="center"><img src="../docs/01_devicekit.png" width="420" alt="Cartão do app de exemplo: foto tirada pela câmera e a frase 'Você está a 311 m do Gonzaga'"></p>
 
+> **XML ou Compose?** Tanto faz. As kits ficam na `Activity` (ou no `Fragment`) nos dois casos. Em Compose, a `Activity` guarda o resultado num `mutableStateOf` e passa para a tela. Veja o app [`exemplo-compose`](../exemplo-compose/src/main/java/br/com/keysed/kits/compose/MainActivity.kt).
+
 > Imagem real gerada pelo teste do app de exemplo ([`VitrineTest`](../exemplo/src/test/java/br/com/keysed/kits/exemplo/VitrineTest.kt)): o teste faz o papel do app de câmera e do GPS.
 
 ---
@@ -35,7 +37,7 @@ class MainActivity : AppCompatActivity() {
 
     // Crie como PROPRIEDADE: o Android exige registrar o pedido antes de a tela aparecer
     private val photos = PhotoKit(this, onCancel = { aviso.text = "Nenhuma foto" }) { uri ->
-        imagem.setImageURI(uri)        // ou Coil: imagem.load(uri)
+        imagem.setImageURI(uri)        // ou Coil: imagem.load(uri). Em Compose: foto = uri (um mutableStateOf)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -140,7 +142,13 @@ if (!NetworkKit.isOnline(this)) { /* uma consulta só, sem observar */ }
 - `online` só vale `true` quando **há internet de verdade**: o Android testou a conexão. Um Wi-Fi conectado mas sem internet (o de hotel antes do login, ou o roteador sem sinal da operadora) dá `false`.
 - `type`: `WIFI`, `CELLULAR`, `ETHERNET`, `OTHER` ou `NONE`. `metered = true` quando a rede é tarifada (dados móveis, ou o celular de alguém servindo de roteador).
 - `watch` para de observar quando a tela sai de vista e volta sozinho, sem gastar bateria em segundo plano. Num `Fragment`: `NetworkKit.watch(viewLifecycleOwner, requireContext()) { }`.
-- Num ViewModel ou em Compose: `NetworkKit.observe(context)` devolve um `Flow<NetworkStatus>`.
+- Num ViewModel ou em Compose: `NetworkKit.observe(context)` devolve um `Flow<NetworkStatus>`. Em Compose:
+
+```kotlin
+val context = LocalContext.current
+val rede by remember { NetworkKit.observe(context) }.collectAsStateWithLifecycle(NetworkKit.status(context))
+if (!rede.online) Text("Sem internet")
+```
 
 Saída real do teste ([`DeviceKit11Test`](../exemplo/src/test/java/br/com/keysed/kits/exemplo/DeviceKit11Test.kt)), com a rede mudando enquanto a tela está aberta:
 

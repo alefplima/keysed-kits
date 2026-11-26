@@ -52,6 +52,22 @@ cpf.doAfterTextChanged { t ->
 
 Saída real do teste: `CPF digitado 52998224725 → 529.982.247-25 · ✓ CPF válido` e `CEP digitado 11015000 → 11015-000`.
 
+Em **Jetpack Compose**, aplique a máscara no `onValueChange` (trecho do [`exemplo-compose`](../exemplo-compose/src/main/java/br/com/keysed/kits/compose/Tela.kt)):
+
+```kotlin
+var cpf by remember { mutableStateOf(TextFieldValue("")) }
+
+OutlinedTextField(
+    value = cpf,
+    onValueChange = { v -> val m = Mask.CPF.apply(v.text); cpf = TextFieldValue(m, TextRange(m.length)) },   // cursor no fim
+    label = { Text("CPF") },
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+)
+if (cpf.text.length == 14) Text(if (Cpf.isValid(cpf.text)) "✓ CPF válido" else "✗ CPF inválido")
+```
+
+<p align="center"><img src="../docs/compose_02_mascaras.png" width="420" alt="Campos CPF e CEP em Compose, já formatados, com CPF válido e CEP válido"></p>
+
 Sem tela, as mesmas regras:
 
 ```kotlin
@@ -120,6 +136,10 @@ val code = Pix.payload(
 )
 imagem.setImageBitmap(Pix.qrCode(code, 400))
 textoCopiaECola.text = code
+
+// Compose
+Image(remember(code) { Pix.qrCode(code, 400).asImageBitmap() }, "QR Code do Pix")
+SelectionContainer { Text(code) }
 ```
 
 <p align="center"><img src="../docs/05_pix.png" width="420" alt="QR Code do Pix de R$ 25,90 com o código copia e cola embaixo"></p>
