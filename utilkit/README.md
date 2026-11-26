@@ -1,6 +1,6 @@
 # UtilKit
 
-[![Maven Central](https://img.shields.io/maven-central/v/br.com.keysed/utilkit)](https://central.sonatype.com/artifact/br.com.keysed/utilkit)
+[![Maven Central](https://img.shields.io/maven-metadata/v.svg?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fbr%2Fcom%2Fkeysed%2Futilkit%2Fmaven-metadata.xml&label=maven-central)](https://central.sonatype.com/artifact/br.com.keysed/utilkit)
 
 O que todo app brasileiro precisa e o Android não traz: **CPF, CNPJ, telefone e CEP** (máscara e validação), **dinheiro em reais sem erro de arredondamento**, **datas em pt-BR**, **consulta de CEP** e **Pix copia e cola com QR Code**.
 

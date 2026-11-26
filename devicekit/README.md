@@ -1,6 +1,6 @@
 # DeviceKit
 
-[![Maven Central](https://img.shields.io/maven-central/v/br.com.keysed/devicekit)](https://central.sonatype.com/artifact/br.com.keysed/devicekit)
+[![Maven Central](https://img.shields.io/maven-metadata/v.svg?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fbr%2Fcom%2Fkeysed%2Fdevicekit%2Fmaven-metadata.xml&label=maven-central)](https://central.sonatype.com/artifact/br.com.keysed/devicekit)
 
 Câmera, galeria, permissões, localização e notificações no Android, sem o código repetitivo.
 Cada recurso é **uma propriedade** na sua Activity (ou Fragment) e **uma chamada** no clique.

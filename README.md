@@ -1,7 +1,7 @@
 # Keysed Kits
 
-[![DeviceKit no Maven Central](https://img.shields.io/maven-central/v/br.com.keysed/devicekit?label=devicekit)](https://central.sonatype.com/artifact/br.com.keysed/devicekit)
-[![UtilKit no Maven Central](https://img.shields.io/maven-central/v/br.com.keysed/utilkit?label=utilkit)](https://central.sonatype.com/artifact/br.com.keysed/utilkit)
+[![DeviceKit no Maven Central](https://img.shields.io/maven-metadata/v.svg?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fbr%2Fcom%2Fkeysed%2Fdevicekit%2Fmaven-metadata.xml&label=devicekit)](https://central.sonatype.com/artifact/br.com.keysed/devicekit)
+[![UtilKit no Maven Central](https://img.shields.io/maven-metadata/v.svg?metadataUrl=https%3A%2F%2Frepo1.maven.org%2Fmaven2%2Fbr%2Fcom%2Fkeysed%2Futilkit%2Fmaven-metadata.xml&label=utilkit)](https://central.sonatype.com/artifact/br.com.keysed/utilkit)
 [![Licença Apache 2.0](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)](LICENSE)
 
 Duas bibliotecas Android, em Kotlin, que tiram o código repetitivo dos apps do dia a dia:
