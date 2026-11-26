@@ -26,7 +26,19 @@ Requisitos: minSdk 24. Sem permissões para declarar: a `INTERNET` da consulta d
 
 **Caso de uso:** um cadastro em que o usuário digita só números e o campo se formata sozinho; o app avisa se o documento é válido.
 
+No layout XML, use `inputType="phone"`: abre o teclado numérico e aceita os `.`, `-` e `/` da máscara.
+
+```xml
+<EditText
+    android:id="@+id/cpf"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="CPF"
+    android:inputType="phone" />
+```
+
 ```kotlin
+binding.cpf.mask(Mask.CPF)   // com ViewBinding; sem ele: findViewById<EditText>(R.id.cpf).mask(Mask.CPF)
 cpf.mask(Mask.CPF)        // 52998224725 → 529.982.247-25
 cep.mask(Mask.CEP)        // 11015000    → 11015-000
 fone.mask(Mask.PHONE)     // escolhe (##) ####-#### ou (##) #####-#### pelo tamanho

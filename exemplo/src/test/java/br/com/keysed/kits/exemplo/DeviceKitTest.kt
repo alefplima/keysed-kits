@@ -56,14 +56,14 @@ class DeviceKitTest {
     fun fotoECancelamento() {
         PhotoKit.uriFor = { _, f -> Uri.fromFile(f) }   // Robolectric no Windows
         abrir { _, a ->
-            a.btnFoto.performClick()
+            a.binding.btnFoto.performClick()
             val pedido = shadowOf(a).nextStartedActivityForResult.intent
             val destino = IntentCompat.getParcelableExtra(pedido, MediaStore.EXTRA_OUTPUT, Uri::class.java)!!
             File(destino.path!!).outputStream().use { Bitmap.createBitmap(40, 40, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.JPEG, 90, it) }
             shadowOf(a).receiveResult(pedido, Activity.RESULT_OK, null)
-            a.btnFoto.performClick()
+            a.binding.btnFoto.performClick()
             shadowOf(a).receiveResult(shadowOf(a).nextStartedActivityForResult.intent, Activity.RESULT_CANCELED, null)
-            println("Câmera: ${pedido.action} · depois de 1 foto e 1 cancelamento: ${PhotoKit.photosDir(a).list()!!.size} arquivo(s) · \"${a.status.text}\"")
+            println("Câmera: ${pedido.action} · depois de 1 foto e 1 cancelamento: ${PhotoKit.photosDir(a).list()!!.size} arquivo(s) · \"${a.binding.status.text}\"")
             assertEquals(1, PhotoKit.photosDir(a).list()!!.size)
         }
         val provider = app.packageManager.resolveContentProvider("${app.packageName}.devicekit", PackageManager.MATCH_ALL)
@@ -74,29 +74,29 @@ class DeviceKitTest {
     fun localizacaoNegadaDuasVezesEDepoisConcedida() {
         LocationKit.source = { _, precise -> GeoPoint(-23.9709, -46.3330, 8f, precise) }   // GPS falso: Canal 3
         abrir { _, a ->
-            a.btnLocal.performClick()
+            a.binding.btnLocal.performClick()
             println("Pedido: ${shadowOf(a).lastRequestedPermission.requestedPermissions.joinToString { it.substringAfterLast('.') }}")
             shadowOf(app.packageManager).setShouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION, true)
             responder(a, ACCESS_FINE_LOCATION to false, ACCESS_COARSE_LOCATION to false)
-            println("1ª negativa → ${a.status.text}")
+            println("1ª negativa → ${a.binding.status.text}")
 
-            a.btnLocal.performClick()   // agora há explicação antes
+            a.binding.btnLocal.performClick()   // agora há explicação antes
             val dialogo = ShadowAlertDialog.getLatestAlertDialog()
             println("Explicação mostrada: \"${shadowOf(dialogo).message}\"")
             dialogo.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
             shadowOf(Looper.getMainLooper()).idle()   // o clique em Continuar dispara o novo pedido
             shadowOf(app.packageManager).setShouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION, false)
             responder(a, ACCESS_FINE_LOCATION to false, ACCESS_COARSE_LOCATION to false)
-            println("2ª negativa → ${a.status.text}")
-            assertTrue(a.status.text.contains("Configurações"))
+            println("2ª negativa → ${a.binding.status.text}")
+            assertTrue(a.binding.status.text.contains("Configurações"))
 
             shadowOf(app).grantPermissions(ACCESS_COARSE_LOCATION)   // usuário liberou só a aproximada nas Configurações
-            a.btnLocal.performClick()
+            a.binding.btnLocal.performClick()
             shadowOf(Looper.getMainLooper()).idle()
             println("Pede de novo só a que falta: ${shadowOf(a).lastRequestedPermission.requestedPermissions.joinToString { it.substringAfterLast('.') }}")
             responder(a, ACCESS_FINE_LOCATION to false)   // negada de vez: o sistema recusa sozinho, sem diálogo
-            println("Só aproximada → ${a.status.text}")
-            assertTrue(a.status.text.contains("aproximado"))
+            println("Só aproximada → ${a.binding.status.text}")
+            assertTrue(a.binding.status.text.contains("aproximado"))
         }
     }
 
@@ -106,12 +106,12 @@ class DeviceKitTest {
         shadowOf(app).grantPermissions(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
         abrir { _, a ->
             println("Pode notificar sem a permissão? ${NotifyKit.canNotify(a)} · show() devolve: ${NotifyKit.show(a, "t", "x")}")
-            a.btnLocal.performClick()
+            a.binding.btnLocal.performClick()
             shadowOf(Looper.getMainLooper()).idle()
             responder(a, POST_NOTIFICATIONS to true)
             val n = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
             val canal = app.getSystemService(NotificationManager::class.java).getNotificationChannel(NotifyKit.DEFAULT_CHANNEL)
-            println("Tela: ${a.status.text}")
+            println("Tela: ${a.binding.status.text}")
             println("Notificação: \"${shadowOf(n.single()).contentTitle}\" no canal \"${canal.name}\"")
             assertEquals(1, n.size)
         }

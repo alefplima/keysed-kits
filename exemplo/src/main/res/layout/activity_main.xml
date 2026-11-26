@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tela do app de exemplo: um cartão por recurso. O código (MainActivity) só liga os botões às kits. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="32dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Texto"
+            android:text="@string/subtitulo" />
+
+        <!-- DeviceKit: foto e localização -->
+        <com.google.android.material.card.MaterialCardView style="@style/Cartao">
+
+            <LinearLayout style="@style/CartaoConteudo">
+
+                <TextView
+                    style="@style/CartaoTitulo"
+                    android:text="@string/cartao_foto" />
+
+                <ImageView
+                    android:id="@+id/foto"
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
+                    android:layout_gravity="center_horizontal"
+                    android:background="#E8E0F0"
+                    android:contentDescription="@string/foto_descricao"
+                    android:scaleType="centerCrop" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFoto"
+                        style="@style/Botao"
+                        android:text="@string/camera" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnGaleria"
+                        style="@style/Botao"
+                        android:text="@string/galeria" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLocal"
+                        style="@style/Botao"
+                        android:text="@string/onde_estou" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/status"
+                    style="@style/Texto"
+                    android:text="@string/comecar" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- DeviceKit 1.1: internet -->
+        <com.google.android.material.card.MaterialCardView style="@style/Cartao">
+
+            <LinearLayout style="@style/CartaoConteudo">
+
+                <TextView
+                    style="@style/CartaoTitulo"
+                    android:text="@string/cartao_rede" />
+
+                <TextView
+                    android:id="@+id/rede"
+                    style="@style/Texto"
+                    android:text="…" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- DeviceKit 1.1: Bluetooth -->
+        <com.google.android.material.card.MaterialCardView style="@style/Cartao">
+
+            <LinearLayout style="@style/CartaoConteudo">
+
+                <TextView
+                    style="@style/CartaoTitulo"
+                    android:text="@string/cartao_bluetooth" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBluetooth"
+                    style="@style/Botao"
+                    android:layout_gravity="center_horizontal"
+                    android:text="@string/procurar" />
+
+                <TextView
+                    android:id="@+id/btStatus"
+                    style="@style/Texto" />
+
+                <TextView
+                    android:id="@+id/btLista"
+                    style="@style/Texto"
+                    android:fontFamily="monospace"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- UtilKit: máscaras e validação.
+             inputType="phone": teclado numérico que ACEITA '.', '-' e '/' da máscara ("number" apagaria o hífen) -->
+        <com.google.android.material.card.MaterialCardView style="@style/Cartao">
+
+            <LinearLayout style="@style/CartaoConteudo">
+
+                <TextView
+                    style="@style/CartaoTitulo"
+                    android:text="@string/cartao_mascaras" />
+
+                <EditText
+                    android:id="@+id/cpf"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:hint="@string/cpf"
+                    android:inputType="phone" />
+
+                <EditText
+                    android:id="@+id/cep"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="postalCode"
+                    android:hint="@string/cep"
+                    android:inputType="phone" />
+
+                <TextView
+                    android:id="@+id/docStatus"
+                    style="@style/Texto" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- UtilKit: dinheiro -->
+        <com.google.android.material.card.MaterialCardView style="@style/Cartao">
+
+            <LinearLayout style="@style/CartaoConteudo">
+
+                <TextView
+                    style="@style/CartaoTitulo"
+                    android:text="@string/cartao_dinheiro" />
+
+                <TextView
+                    android:id="@+id/total"
+                    style="@style/Texto" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- UtilKit: Pix -->
+        <com.google.android.material.card.MaterialCardView style="@style/Cartao">
+
+            <LinearLayout style="@style/CartaoConteudo">
+
+                <TextView
+                    style="@style/CartaoTitulo"
+                    android:text="@string/cartao_pix" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPix"
+                    style="@style/Botao"
+                    android:layout_gravity="center_horizontal"
+                    android:text="@string/gerar_pix" />
+
+                <ImageView
+                    android:id="@+id/qr"
+                    android:layout_width="150dp"
+                    android:layout_height="150dp"
+                    android:layout_gravity="center_horizontal"
+                    android:contentDescription="@string/qr_descricao"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/pixCode"
+                    style="@style/Texto"
+                    android:fontFamily="monospace"
+                    android:textIsSelectable="true"
+                    android:textSize="9sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</ScrollView>

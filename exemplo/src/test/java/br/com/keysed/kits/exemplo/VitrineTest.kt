@@ -82,49 +82,49 @@ class VitrineTest {
             captureScreenRoboImage("../docs/00_inicio.png")
 
             // 1) Câmera: o teste faz o papel do app de câmera e grava no destino que a PhotoKit escolheu
-            a.btnFoto.performClick()
+            a.binding.btnFoto.performClick()
             val pedido = shadowOf(a).nextStartedActivityForResult.intent
             val destino = IntentCompat.getParcelableExtra(pedido, MediaStore.EXTRA_OUTPUT, Uri::class.java)!!
             fotografar(File(destino.path!!))
             shadowOf(a).receiveResult(pedido, Activity.RESULT_OK, null); idle()
-            println("Câmera: ${pedido.action} → \"${a.status.text}\" · arquivo em ${File(destino.path!!).parentFile!!.name}/")
+            println("Câmera: ${pedido.action} → \"${a.binding.status.text}\" · arquivo em ${File(destino.path!!).parentFile!!.name}/")
 
             // 2) Localização: 1ª negativa, depois a explicação da lib aparece antes do novo pedido
-            a.btnLocal.performClick(); idle()
+            a.binding.btnLocal.performClick(); idle()
             shadowOf(app.packageManager).setShouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION, true)
             val p1 = shadowOf(a).lastRequestedPermission
             @Suppress("DEPRECATION") a.onRequestPermissionsResult(p1.requestCode, p1.requestedPermissions, IntArray(p1.requestedPermissions.size) { PERMISSION_DENIED }); idle()
-            a.btnLocal.performClick(); idle()
+            a.binding.btnLocal.performClick(); idle()
             captureScreenRoboImage("../docs/02_explicacao.png")
             println("Explicação: \"${shadowOf(ShadowAlertDialog.getLatestAlertDialog()).message}\"")
             ShadowAlertDialog.getLatestAlertDialog().dismiss()
 
             // 3) Usuário liberou: posição + notificação
             shadowOf(app).grantPermissions(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, POST_NOTIFICATIONS)
-            a.btnLocal.performClick(); idle()
+            a.binding.btnLocal.performClick(); idle()
             val n = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
-            println("Localização: \"${a.status.text}\" · notificação: \"${n.lastOrNull()?.let { shadowOf(it).contentTitle }}\"")
+            println("Localização: \"${a.binding.status.text}\" · notificação: \"${n.lastOrNull()?.let { shadowOf(it).contentTitle }}\"")
             cartao(a, 0).captureRoboImage("../docs/01_devicekit.png")
 
             // 4) DeviceKit 1.1: rede e Bluetooth
             cartao(a, 1).captureRoboImage("../docs/07_rede.png")
-            println("Rede: ${a.rede.text}")
-            a.btnBluetooth.performClick(); idle()
+            println("Rede: ${a.binding.rede.text}")
+            a.binding.btnBluetooth.performClick(); idle()
             shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(6))
             cartao(a, 2).captureRoboImage("../docs/08_bluetooth.png")
-            println("Bluetooth: ${a.btStatus.text}")
+            println("Bluetooth: ${a.binding.btStatus.text}")
 
             // 5) UtilKit: máscaras, validação, dinheiro e Pix
-            a.cpf.setText("52998224725"); idle()
-            println("CPF digitado 52998224725 → ${a.cpf.text} · ${a.docStatus.text}")
-            a.cep.setText("11015000"); idle()
-            println("CEP digitado 11015000 → ${a.cep.text} · ${a.docStatus.text}")
+            a.binding.cpf.setText("52998224725"); idle()
+            println("CPF digitado 52998224725 → ${a.binding.cpf.text} · ${a.binding.docStatus.text}")
+            a.binding.cep.setText("11015000"); idle()
+            println("CEP digitado 11015000 → ${a.binding.cep.text} · ${a.binding.docStatus.text}")
             cartao(a, 3).captureRoboImage("../docs/03_mascaras.png")
             cartao(a, 4).captureRoboImage("../docs/04_dinheiro.png")
-            println(a.total.text)
-            a.btnPix.performClick(); idle()
+            println(a.binding.total.text)
+            a.binding.btnPix.performClick(); idle()
             cartao(a, 5).captureRoboImage("../docs/05_pix.png")
-            println("Pix: ${a.pixCode.text}")
+            println("Pix: ${a.binding.pixCode.text}")
             conteudo(a).captureRoboImage("../docs/06_app_completo.png")
         }
     }

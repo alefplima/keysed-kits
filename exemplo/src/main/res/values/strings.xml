@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Keysed Kits</string>
+    <string name="subtitulo">DeviceKit + UtilKit · app de exemplo</string>
+    <string name="cartao_foto">DeviceKit · foto e localização</string>
+    <string name="cartao_rede">DeviceKit · internet</string>
+    <string name="cartao_bluetooth">DeviceKit · Bluetooth</string>
+    <string name="cartao_mascaras">UtilKit · máscaras e validação</string>
+    <string name="cartao_dinheiro">UtilKit · dinheiro em centavos</string>
+    <string name="cartao_pix">UtilKit · Pix copia e cola</string>
+    <string name="camera">Câmera</string>
+    <string name="galeria">Galeria</string>
+    <string name="onde_estou">Onde estou?</string>
+    <string name="comecar">Toque em um botão para começar</string>
+    <string name="procurar">Procurar aparelhos</string>
+    <string name="cpf">CPF</string>
+    <string name="cep">CEP</string>
+    <string name="gerar_pix">Gerar Pix de R$ 25,90</string>
+    <string name="foto_descricao">Foto tirada ou escolhida</string>
+    <string name="qr_descricao">QR Code do Pix</string>
+</resources>

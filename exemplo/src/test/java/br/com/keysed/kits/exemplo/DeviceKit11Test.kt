@@ -70,20 +70,20 @@ class DeviceKit11Test {
         shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, rede(NetworkCapabilities.TRANSPORT_WIFI))
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity; c.onActivity { a = it }; idle()
-            println("Ao abrir: ${NetworkKit.status(a)} → \"${a.rede.text}\"")
-            assertEquals("✓ Online por Wi-Fi", a.rede.text.toString())
+            println("Ao abrir: ${NetworkKit.status(a)} → \"${a.binding.rede.text}\"")
+            assertEquals("✓ Online por Wi-Fi", a.binding.rede.text.toString())
 
             val callbacks = shadowOf(cm).networkCallbacks
             println("Callbacks registrados enquanto a tela está visível: ${callbacks.size}")
             callbacks.forEach { it.onCapabilitiesChanged(cm.activeNetwork!!, rede(NetworkCapabilities.TRANSPORT_WIFI, internet = false)) }; idle()
-            println("Wi-Fi do hotel, sem login → \"${a.rede.text}\"")
-            assertEquals("✗ Conectado, mas sem internet", a.rede.text.toString())
+            println("Wi-Fi do hotel, sem login → \"${a.binding.rede.text}\"")
+            assertEquals("✗ Conectado, mas sem internet", a.binding.rede.text.toString())
             callbacks.forEach { it.onCapabilitiesChanged(cm.activeNetwork!!, rede(NetworkCapabilities.TRANSPORT_CELLULAR, tarifada = true)) }; idle()
-            println("Saiu do hotel, 4G → \"${a.rede.text}\"")
-            assertEquals("✓ Online por dados móveis (tarifada)", a.rede.text.toString())
+            println("Saiu do hotel, 4G → \"${a.binding.rede.text}\"")
+            assertEquals("✓ Online por dados móveis (tarifada)", a.binding.rede.text.toString())
             callbacks.forEach { it.onLost(cm.activeNetwork!!) }; idle()
-            println("Túnel → \"${a.rede.text}\"")
-            assertEquals("✗ Sem internet", a.rede.text.toString())
+            println("Túnel → \"${a.binding.rede.text}\"")
+            assertEquals("✗ Sem internet", a.binding.rede.text.toString())
 
             c.moveToState(androidx.lifecycle.Lifecycle.State.CREATED); idle()
             println("Tela em segundo plano: ${shadowOf(cm).networkCallbacks.size} callback(s) (não gasta bateria)")
@@ -96,7 +96,7 @@ class DeviceKit11Test {
         shadowOf(app.getSystemService(BluetoothManager::class.java).adapter).setEnabled(false)
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity; c.onActivity { a = it }
-            a.btnBluetooth.performClick(); idle()
+            a.binding.btnBluetooth.performClick(); idle()
             val pedido = shadowOf(a).lastRequestedPermission
             println("Android ${android.os.Build.VERSION.SDK_INT} pede: ${pedido.requestedPermissions.joinToString { it.substringAfterLast('.') }}")
             assertEquals(listOf(BLUETOOTH_SCAN, BLUETOOTH_CONNECT), pedido.requestedPermissions.toList())
@@ -108,10 +108,10 @@ class DeviceKit11Test {
             assertEquals(BluetoothAdapter.ACTION_REQUEST_ENABLE, ligar.intent.action)
             shadowOf(app.getSystemService(BluetoothManager::class.java).adapter).setEnabled(true)
             shadowOf(a).receiveResult(ligar.intent, Activity.RESULT_OK, null); idle()
-            println("Durante a busca: \"${a.btStatus.text}\" · lista:\n${a.btLista.text}")
+            println("Durante a busca: \"${a.binding.btStatus.text}\" · lista:\n${a.binding.btLista.text}")
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-            println("Depois de 5 s: \"${a.btStatus.text}\"")
-            assertEquals("3 aparelho(s); mais perto: Pulseira", a.btStatus.text.toString())
+            println("Depois de 5 s: \"${a.binding.btStatus.text}\"")
+            assertEquals("3 aparelho(s); mais perto: Pulseira", a.binding.btStatus.text.toString())
         }
     }
 
@@ -121,10 +121,10 @@ class DeviceKit11Test {
         shadowOf(app.getSystemService(BluetoothManager::class.java).adapter).setEnabled(false)
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity; c.onActivity { a = it }
-            a.btnBluetooth.performClick(); idle()
+            a.binding.btnBluetooth.performClick(); idle()
             shadowOf(a).receiveResult(shadowOf(a).nextStartedActivityForResult.intent, Activity.RESULT_CANCELED, null); idle()
-            println("Usuário não quis ligar → \"${a.btStatus.text}\"")
-            assertEquals("O Bluetooth ficou desligado", a.btStatus.text.toString())
+            println("Usuário não quis ligar → \"${a.binding.btStatus.text}\"")
+            assertEquals("O Bluetooth ficou desligado", a.binding.btStatus.text.toString())
         }
     }
 
@@ -133,9 +133,9 @@ class DeviceKit11Test {
         shadowOf(app.packageManager).setSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE, false)
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity; c.onActivity { a = it }
-            a.btnBluetooth.performClick(); idle()
-            println("Aparelho sem BLE → \"${a.btStatus.text}\" (nenhum diálogo aberto: ${shadowOf(a).lastRequestedPermission == null})")
-            assertEquals("Este aparelho não tem Bluetooth LE", a.btStatus.text.toString())
+            a.binding.btnBluetooth.performClick(); idle()
+            println("Aparelho sem BLE → \"${a.binding.btStatus.text}\" (nenhum diálogo aberto: ${shadowOf(a).lastRequestedPermission == null})")
+            assertEquals("Este aparelho não tem Bluetooth LE", a.binding.btStatus.text.toString())
         }
     }
 
@@ -146,7 +146,7 @@ class DeviceKit11Test {
         shadowOf(app.getSystemService(BluetoothManager::class.java).adapter).setEnabled(true)
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity; c.onActivity { a = it }
-            a.btnBluetooth.performClick(); idle()
+            a.binding.btnBluetooth.performClick(); idle()
             val pedido = shadowOf(a).lastRequestedPermission
             println("Android ${android.os.Build.VERSION.SDK_INT} pede: ${pedido.requestedPermissions.joinToString { it.substringAfterLast('.') }}")
             assertEquals(listOf(ACCESS_FINE_LOCATION), pedido.requestedPermissions.toList())
@@ -154,8 +154,8 @@ class DeviceKit11Test {
             shadowOf(app).grantPermissions(ACCESS_FINE_LOCATION)
             @Suppress("DEPRECATION") a.onRequestPermissionsResult(pedido.requestCode, pedido.requestedPermissions, intArrayOf(PERMISSION_GRANTED)); idle()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-            println("Busca no Android 11: \"${a.btStatus.text}\"")
-            assertEquals("3 aparelho(s); mais perto: Pulseira", a.btStatus.text.toString())
+            println("Busca no Android 11: \"${a.binding.btStatus.text}\"")
+            assertEquals("3 aparelho(s); mais perto: Pulseira", a.binding.btStatus.text.toString())
         }
     }
 
@@ -164,20 +164,20 @@ class DeviceKit11Test {
         shadowOf(app.getSystemService(BluetoothManager::class.java).adapter).setEnabled(true)
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity; c.onActivity { a = it }
-            a.btnBluetooth.performClick(); idle()
+            a.binding.btnBluetooth.performClick(); idle()
             shadowOf(app.packageManager).setShouldShowRequestPermissionRationale(BLUETOOTH_SCAN, true)   // 1ª recusa: o Android ainda deixa perguntar
             responder(a, PERMISSION_DENIED, PERMISSION_DENIED)
-            println("1ª negativa → \"${a.btStatus.text}\"")
-            assertEquals("Sem permissão de Bluetooth", a.btStatus.text.toString())
+            println("1ª negativa → \"${a.binding.btStatus.text}\"")
+            assertEquals("Sem permissão de Bluetooth", a.binding.btStatus.text.toString())
 
-            a.btnBluetooth.performClick(); idle()
+            a.binding.btnBluetooth.performClick(); idle()
             val dialogo = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
             println("2ª tentativa mostra antes: \"${shadowOf(dialogo).message}\"")
             dialogo.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick(); idle()
             shadowOf(app.packageManager).setShouldShowRequestPermissionRationale(BLUETOOTH_SCAN, false)  // 2ª recusa: definitiva
             responder(a, PERMISSION_DENIED, PERMISSION_DENIED)
-            println("2ª negativa → \"${a.btStatus.text}\"")
-            assertTrue(a.btStatus.text.contains("Configurações"))
+            println("2ª negativa → \"${a.binding.btStatus.text}\"")
+            assertTrue(a.binding.btStatus.text.contains("Configurações"))
         }
     }
 }

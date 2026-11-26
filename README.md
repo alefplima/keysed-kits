@@ -17,7 +17,7 @@ Requisitos: minSdk 24 e `mavenCentral()` (já vem nos projetos novos do Android 
 
 <p align="center"><img src="docs/06_app_completo.png" width="360" alt="App de exemplo com quatro cartões: foto e localização (DeviceKit), máscaras, dinheiro e Pix (UtilKit)"></p>
 
-O app acima é o módulo [`exemplo`](exemplo/src/main/java/br/com/keysed/kits/exemplo/MainActivity.kt), e a imagem foi gerada pelo teste dele, sem emulador:
+O app acima é o módulo `exemplo`, feito do jeito clássico: layout em XML ([`activity_main.xml`](exemplo/src/main/res/layout/activity_main.xml)) e ViewBinding na [`MainActivity`](exemplo/src/main/java/br/com/keysed/kits/exemplo/MainActivity.kt). As libs não dependem de Compose nem de XML: funcionam com qualquer um dos dois. A imagem foi gerada pelo teste do app, sem emulador:
 
 ```
 ./gradlew :exemplo:testDebugUnitTest -Proborazzi.test.record=true   # atualiza docs/*.png
