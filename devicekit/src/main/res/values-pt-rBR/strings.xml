@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="devicekit_continue">Continuar</string>
+    <string name="devicekit_not_now">Agora não</string>
+    <string name="devicekit_channel_default">Notificações</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesclado no Manifest de quem usa a lib: o FileProvider da câmera vem pronto.
+     Permissões (localização, notificação) NÃO são declaradas aqui: cada app declara só as que usa. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="br.com.keysed.devicekit.DeviceKitFileProvider"
+            android:authorities="${applicationId}.devicekit"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/devicekit_paths" />
+        </provider>
+    </application>
+</manifest>
