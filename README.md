@@ -8,7 +8,7 @@ Duas bibliotecas Android, em Kotlin, que tiram o código repetitivo dos apps do 
 
 | Lib | Instalação | O que faz |
 |---|---|---|
-| **[DeviceKit](devicekit/README.md)** | `implementation("br.com.keysed:devicekit:1.0.0")` | Câmera e galeria, permissões, localização e notificações |
+| **[DeviceKit](devicekit/README.md)** | `implementation("br.com.keysed:devicekit:1.1.0")` | Câmera e galeria, permissões, localização, notificações, internet e Bluetooth |
 | **[UtilKit](utilkit/README.md)** | `implementation("br.com.keysed:utilkit:1.0.0")` | CPF, CNPJ (inclusive alfanumérico), telefone e CEP com máscaras; dinheiro e datas pt-BR; consulta de CEP; Pix copia e cola + QR |
 
 Requisitos: minSdk 24 e `mavenCentral()` (já vem nos projetos novos do Android Studio).
@@ -47,6 +47,12 @@ class MainActivity : AppCompatActivity() {
         NotifyKit.requestPermission(permissions) { allowed ->
             if (allowed) NotifyKit.show(this, "Check-in feito", "Você está no Gonzaga")
         }
+
+        NetworkKit.watch(this) { s -> faixa.isVisible = !s.online }          // 1.1: internet de verdade, Wi-Fi ou dados
+
+        bluetooth.scan(seconds = 5) { r ->                                   // 1.1: val bluetooth = BluetoothKit(this)
+            if (r is BluetoothScanResult.Found) r.devices.firstOrNull()?.name
+        }
     }
 }
 ```
@@ -84,6 +90,9 @@ imageView.setImageBitmap(Pix.qrCode(code))
 O código Pix segue o *Manual de Padrões para Iniciação do Pix* do Banco Central (v2.10.0). O teste confere o exemplo oficial do manual, caractere por caractere. É um QR **estático**: para saber se a cobrança foi paga, o recebedor consulta o próprio banco.
 
 ## Versões
+
+O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md).
+
 
 Cada biblioteca tem a própria versão, e as tags levam o nome dela: `devicekit-v1.0.0`, `utilkit-v1.0.0`. Correções sobem o último número (1.0.1); novidades que não quebram código sobem o do meio (1.1.0).
 

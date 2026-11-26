@@ -63,8 +63,10 @@ class PermissionKit private constructor(private val host: Host) {
         val needed = permissions.filter { applies(it) }
         requireDeclared(activity, needed)
         if (needed.all { isGranted(activity, it) }) { onResult(PermissionResult.Granted); return }
-        val launch = { asked = needed; pending = onResult; launcher.launch(needed.toTypedArray()) }
-        if (rationale != null && needed.any { activity.shouldShowRequestPermissionRationale(it) }) {
+        // o diálogo mostra só as que faltam; o resultado fala de todas (as já concedidas contam como concedidas)
+        val missing = needed.filterNot { isGranted(activity, it) }
+        val launch = { asked = needed; pending = onResult; launcher.launch(missing.toTypedArray()) }
+        if (rationale != null && missing.any { activity.shouldShowRequestPermissionRationale(it) }) {
             AlertDialog.Builder(activity)
                 .setMessage(rationale)
                 .setPositiveButton(R.string.devicekit_continue) { _, _ -> launch() }
@@ -85,11 +87,28 @@ class PermissionKit private constructor(private val host: Host) {
             context.startActivity(intent)
         }
 
-        /** Permissões que não existem na versão do aparelho contam como concedidas (ex.: notificação antes do Android 13). */
-        internal fun applies(permission: String): Boolean = when (permission) {
-            Manifest.permission.POST_NOTIFICATIONS -> Build.VERSION.SDK_INT >= 33
-            else -> true
-        }
+        /**
+         * Permissões que não existem na versão do aparelho contam como concedidas e não são pedidas.
+         * Ex.: BLUETOOTH_SCAN num Android 11 (ela só existe a partir do 12).
+         */
+        internal fun applies(permission: String): Boolean = Build.VERSION.SDK_INT >= (SINCE[permission] ?: 0)
+
+        /** Versão do Android (API) em que cada permissão de tempo de execução apareceu. */
+        private val SINCE = mapOf(
+            "android.permission.ACCESS_BACKGROUND_LOCATION" to 29,
+            "android.permission.ACTIVITY_RECOGNITION" to 29,
+            "android.permission.BLUETOOTH_SCAN" to 31,
+            "android.permission.BLUETOOTH_CONNECT" to 31,
+            "android.permission.BLUETOOTH_ADVERTISE" to 31,
+            "android.permission.UWB_RANGING" to 31,
+            Manifest.permission.POST_NOTIFICATIONS to 33,
+            "android.permission.NEARBY_WIFI_DEVICES" to 33,
+            "android.permission.READ_MEDIA_IMAGES" to 33,
+            "android.permission.READ_MEDIA_VIDEO" to 33,
+            "android.permission.READ_MEDIA_AUDIO" to 33,
+            "android.permission.BODY_SENSORS_BACKGROUND" to 33,
+            "android.permission.READ_MEDIA_VISUAL_USER_SELECTED" to 34,
+        )
 
         internal fun requireDeclared(context: Context, permissions: List<String>) {
             @Suppress("DEPRECATION")

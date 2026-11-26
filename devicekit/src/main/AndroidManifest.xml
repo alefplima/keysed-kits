@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Mesclado no Manifest de quem usa a lib: o FileProvider da câmera vem pronto.
-     Permissões (localização, notificação) NÃO são declaradas aqui: cada app declara só as que usa. -->
+     Permissões com diálogo (localização, notificação, Bluetooth) NÃO são declaradas aqui: cada app declara só as que usa.
+     ACCESS_NETWORK_STATE (NetworkKit) é normal: não aparece diálogo nem pesa na loja. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application>
         <provider
             android:name="br.com.keysed.devicekit.DeviceKitFileProvider"

@@ -13,9 +13,13 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.widget.doAfterTextChanged
+import br.com.keysed.devicekit.BluetoothKit
+import br.com.keysed.devicekit.BluetoothScanResult
 import br.com.keysed.devicekit.GeoPoint
 import br.com.keysed.devicekit.LocationKit
 import br.com.keysed.devicekit.LocationResult
+import br.com.keysed.devicekit.NetworkKit
+import br.com.keysed.devicekit.NetworkType
 import br.com.keysed.devicekit.NotifyKit
 import br.com.keysed.devicekit.PermissionKit
 import br.com.keysed.devicekit.PhotoKit
@@ -44,11 +48,16 @@ class MainActivity : AppCompatActivity() {
     lateinit var btnGaleria: MaterialButton
     lateinit var btnLocal: MaterialButton
     lateinit var btnPix: MaterialButton
+    lateinit var rede: TextView
+    lateinit var btStatus: TextView
+    lateinit var btLista: TextView
+    lateinit var btnBluetooth: MaterialButton
 
     // DeviceKit: cada recurso numa linha, criado como propriedade (antes de a tela aparecer)
     private val photos = PhotoKit(this, onCancel = { status.text = "Nenhuma foto" }) { uri -> foto.setImageURI(uri); status.text = "Foto pronta" }
     private val permissions = PermissionKit(this)
     private val location = LocationKit(this)
+    private val bluetooth = BluetoothKit(this)
 
     private val gonzaga = GeoPoint(-23.9681, -46.3333)
 
@@ -60,6 +69,17 @@ class MainActivity : AppCompatActivity() {
         btnFoto = botao("Câmera") { photos.takePhoto() }
         btnGaleria = botao("Galeria") { photos.pickPhoto() }
         btnLocal = botao("Onde estou?") { ondeEstou() }
+
+        // DeviceKit 1.1: rede e Bluetooth
+        rede = texto("…")
+        NetworkKit.watch(this) { s ->
+            rede.text = if (!s.online) (if (s.type == NetworkType.NONE) "✗ Sem internet" else "✗ Conectado, mas sem internet") else "✓ Online por " + when (s.type) {
+                NetworkType.WIFI -> "Wi-Fi"; NetworkType.CELLULAR -> "dados móveis"; NetworkType.ETHERNET -> "cabo"; else -> "outra rede"
+            } + if (s.metered) " (tarifada)" else ""
+        }
+        btStatus = texto("")
+        btLista = texto("").apply { typeface = Typeface.MONOSPACE; setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f) }
+        btnBluetooth = botao("Procurar aparelhos") { procurar() }
 
         // UtilKit: máscara enquanto digita. TYPE_CLASS_PHONE abre o teclado numérico E aceita '.', '-' e '/' da máscara
         cpf = campo("CPF").apply { mask(Mask.CPF) }
@@ -94,6 +114,8 @@ class MainActivity : AppCompatActivity() {
             addView(TextView(context).apply { text = "Keysed Kits"; setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f); typeface = Typeface.DEFAULT_BOLD })
             addView(texto("DeviceKit + UtilKit · app de exemplo"))
             addView(cartao("DeviceKit · foto e localização", linha(foto), linha(btnFoto, btnGaleria, btnLocal), status))
+            addView(cartao("DeviceKit · internet", rede))
+            addView(cartao("DeviceKit · Bluetooth", linha(btnBluetooth), btStatus, btLista))
             addView(cartao("UtilKit · máscaras e validação", cpf, cep, docStatus))
             addView(cartao("UtilKit · dinheiro em centavos", total))
             addView(cartao("UtilKit · Pix copia e cola", linha(btnPix), linha(qr), pixCode))
@@ -112,6 +134,19 @@ class MainActivity : AppCompatActivity() {
             }
             is LocationResult.PermissionDenied -> if (r.permanently) "Localização bloqueada: libere nas Configurações" else "Sem permissão de localização"
             LocationResult.Unavailable -> "Sem sinal de GPS"
+        }
+    }
+
+    private fun procurar() {
+        btStatus.text = "Procurando…"; btLista.text = ""
+        bluetooth.scan(seconds = 5, rationale = "O Bluetooth acha a pulseira e a balança da academia.",
+            onDevice = { d -> btLista.append("${d.name ?: "(sem nome)"}  ${d.rssi} dBm\n") }) { r ->
+            btStatus.text = when (r) {
+                is BluetoothScanResult.Found -> "${r.devices.size} aparelho(s); mais perto: ${r.devices.firstOrNull()?.name ?: "nenhum"}"
+                is BluetoothScanResult.PermissionDenied -> if (r.permanently) "Bluetooth bloqueado: libere nas Configurações" else "Sem permissão de Bluetooth"
+                BluetoothScanResult.BluetoothOff -> "O Bluetooth ficou desligado"
+                BluetoothScanResult.Unsupported -> "Este aparelho não tem Bluetooth LE"
+            }
         }
     }
 

@@ -47,6 +47,8 @@ class DeviceKitTest {
         val notas = pedido.requestedPermissions.map { p -> if (resposta.toMap()[p] == true) PERMISSION_GRANTED else PERMISSION_DENIED }
         @Suppress("DEPRECATION")
         a.onRequestPermissionsResult(pedido.requestCode, pedido.requestedPermissions, notas.toIntArray())
+        // como o sistema faz ao entregar a resposta: o pedido deixa de estar "em andamento"
+        Activity::class.java.getDeclaredField("mHasCurrentPermissionsRequest").apply { isAccessible = true }.setBoolean(a, false)
         shadowOf(Looper.getMainLooper()).idle()
     }
 
@@ -82,6 +84,7 @@ class DeviceKitTest {
             val dialogo = ShadowAlertDialog.getLatestAlertDialog()
             println("Explicação mostrada: \"${shadowOf(dialogo).message}\"")
             dialogo.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()   // o clique em Continuar dispara o novo pedido
             shadowOf(app.packageManager).setShouldShowRequestPermissionRationale(ACCESS_FINE_LOCATION, false)
             responder(a, ACCESS_FINE_LOCATION to false, ACCESS_COARSE_LOCATION to false)
             println("2ª negativa → ${a.status.text}")
@@ -90,6 +93,8 @@ class DeviceKitTest {
             shadowOf(app).grantPermissions(ACCESS_COARSE_LOCATION)   // usuário liberou só a aproximada nas Configurações
             a.btnLocal.performClick()
             shadowOf(Looper.getMainLooper()).idle()
+            println("Pede de novo só a que falta: ${shadowOf(a).lastRequestedPermission.requestedPermissions.joinToString { it.substringAfterLast('.') }}")
+            responder(a, ACCESS_FINE_LOCATION to false)   // negada de vez: o sistema recusa sozinho, sem diálogo
             println("Só aproximada → ${a.status.text}")
             assertTrue(a.status.text.contains("aproximado"))
         }

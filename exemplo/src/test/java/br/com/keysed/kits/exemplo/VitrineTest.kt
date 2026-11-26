@@ -22,6 +22,8 @@ import androidx.core.content.IntentCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import br.com.keysed.devicekit.BleDevice
+import br.com.keysed.devicekit.BluetoothKit
 import br.com.keysed.devicekit.GeoPoint
 import br.com.keysed.devicekit.LocationKit
 import br.com.keysed.devicekit.PhotoKit
@@ -61,6 +63,18 @@ class VitrineTest {
     @Test
     fun vitrine() {
         PhotoKit.uriFor = { _, f -> Uri.fromFile(f) }
+        // rede: Wi-Fi com internet; Bluetooth: três aparelhos falsos por perto
+        val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+        shadowOf(cm).setNetworkCapabilities(cm.activeNetwork, org.robolectric.shadows.ShadowNetworkCapabilities.newInstance().also { c ->
+            shadowOf(c).addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+            listOf(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET, android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED, android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED).forEach { shadowOf(c).addCapability(it) }
+        })
+        shadowOf(app.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE, true)
+        shadowOf(app.getSystemService(android.bluetooth.BluetoothManager::class.java).adapter).setEnabled(true)
+        shadowOf(app).grantPermissions(android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT)
+        BluetoothKit.source = { _, onDevice ->
+            listOf(BleDevice("AA:BB:CC:DD:EE:01", "Pulseira Fit", -48), BleDevice("AA:BB:CC:DD:EE:02", "Balança", -71), BleDevice("AA:BB:CC:DD:EE:03", null, -90)).forEach(onDevice); {}
+        }
         LocationKit.source = { _, precise -> GeoPoint(-23.9709, -46.3330, 8f, precise) }   // GPS falso: Canal 3, Santos
         ActivityScenario.launch(MainActivity::class.java).use { c ->
             lateinit var a: MainActivity
@@ -92,16 +106,24 @@ class VitrineTest {
             println("Localização: \"${a.status.text}\" · notificação: \"${n.lastOrNull()?.let { shadowOf(it).contentTitle }}\"")
             cartao(a, 0).captureRoboImage("../docs/01_devicekit.png")
 
-            // 4) UtilKit: máscaras, validação, dinheiro e Pix
+            // 4) DeviceKit 1.1: rede e Bluetooth
+            cartao(a, 1).captureRoboImage("../docs/07_rede.png")
+            println("Rede: ${a.rede.text}")
+            a.btnBluetooth.performClick(); idle()
+            shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(6))
+            cartao(a, 2).captureRoboImage("../docs/08_bluetooth.png")
+            println("Bluetooth: ${a.btStatus.text}")
+
+            // 5) UtilKit: máscaras, validação, dinheiro e Pix
             a.cpf.setText("52998224725"); idle()
             println("CPF digitado 52998224725 → ${a.cpf.text} · ${a.docStatus.text}")
             a.cep.setText("11015000"); idle()
             println("CEP digitado 11015000 → ${a.cep.text} · ${a.docStatus.text}")
-            cartao(a, 1).captureRoboImage("../docs/03_mascaras.png")
-            cartao(a, 2).captureRoboImage("../docs/04_dinheiro.png")
+            cartao(a, 3).captureRoboImage("../docs/03_mascaras.png")
+            cartao(a, 4).captureRoboImage("../docs/04_dinheiro.png")
             println(a.total.text)
             a.btnPix.performClick(); idle()
-            cartao(a, 3).captureRoboImage("../docs/05_pix.png")
+            cartao(a, 5).captureRoboImage("../docs/05_pix.png")
             println("Pix: ${a.pixCode.text}")
             conteudo(a).captureRoboImage("../docs/06_app_completo.png")
         }

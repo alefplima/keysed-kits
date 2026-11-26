@@ -39,10 +39,10 @@ mavenPublishing {
     publishToMavenCentral()
     // -PskipSigning: gera localmente sem pedir a senha da chave
     if (providers.gradleProperty("signing.gnupg.keyName").isPresent && !providers.gradleProperty("skipSigning").isPresent) signAllPublications()
-    coordinates("br.com.keysed", "devicekit", "1.0.0")
+    coordinates("br.com.keysed", "devicekit", "1.1.0")
     pom {
         name.set("DeviceKit")
-        description.set("Camera, gallery, runtime permissions, location and notifications for Android without boilerplate.")
+        description.set("Camera, gallery, runtime permissions, location, notifications, network status and Bluetooth LE scan for Android without boilerplate.")
         inceptionYear.set("2026")
         url.set("https://github.com/alefplima/keysed-kits")
         licenses {
