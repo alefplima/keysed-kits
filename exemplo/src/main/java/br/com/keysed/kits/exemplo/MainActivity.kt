@@ -1,35 +1,51 @@
 package br.com.keysed.kits.exemplo
 
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.InputType
+import android.util.TypedValue
 import android.view.Gravity
-import android.widget.Button
+import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import br.com.keysed.devicekit.GeoPoint
 import br.com.keysed.devicekit.LocationKit
 import br.com.keysed.devicekit.LocationResult
 import br.com.keysed.devicekit.NotifyKit
 import br.com.keysed.devicekit.PermissionKit
 import br.com.keysed.devicekit.PhotoKit
+import br.com.keysed.utilkit.Cep
+import br.com.keysed.utilkit.Cpf
 import br.com.keysed.utilkit.Mask
 import br.com.keysed.utilkit.Money
 import br.com.keysed.utilkit.Pix
 import br.com.keysed.utilkit.mask
+import br.com.keysed.utilkit.sum
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 
+/** App de exemplo: um cartão por recurso das duas libs. */
 class MainActivity : AppCompatActivity() {
 
     lateinit var foto: ImageView
     lateinit var status: TextView
     lateinit var cpf: EditText
-    lateinit var btnFoto: Button
-    lateinit var btnGaleria: Button
-    lateinit var btnLocal: Button
-    lateinit var btnPix: Button
+    lateinit var cep: EditText
+    lateinit var docStatus: TextView
+    lateinit var total: TextView
+    lateinit var qr: ImageView
+    lateinit var pixCode: TextView
+    lateinit var btnFoto: MaterialButton
+    lateinit var btnGaleria: MaterialButton
+    lateinit var btnLocal: MaterialButton
+    lateinit var btnPix: MaterialButton
 
-    // DeviceKit: cada recurso numa linha
+    // DeviceKit: cada recurso numa linha, criado como propriedade (antes de a tela aparecer)
     private val photos = PhotoKit(this, onCancel = { status.text = "Nenhuma foto" }) { uri -> foto.setImageURI(uri); status.text = "Foto pronta" }
     private val permissions = PermissionKit(this)
     private val location = LocationKit(this)
@@ -38,23 +54,51 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        foto = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(400, 400) }
-        status = TextView(this).apply { text = "Keysed Kits"; gravity = Gravity.CENTER }
-        cpf = EditText(this).apply { hint = "CPF"; mask(Mask.CPF) }   // UtilKit: máscara numa linha
-        btnFoto = Button(this).apply { text = "Câmera"; setOnClickListener { photos.takePhoto() } }
-        btnGaleria = Button(this).apply { text = "Galeria"; setOnClickListener { photos.pickPhoto() } }
-        btnLocal = Button(this).apply { text = "Onde estou?"; setOnClickListener { ondeEstou() } }
-        btnPix = Button(this).apply {
-            text = "Pix R$ 25,90"
-            setOnClickListener {
-                val code = Pix.payload(key = "+5513991234567", name = "Quiosque do Ze", city = "Santos", amount = Money.parse("25,90"))
-                foto.setImageBitmap(Pix.qrCode(code, 400)); status.text = code
-            }
+
+        foto = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(140), dp(140)); scaleType = ImageView.ScaleType.CENTER_CROP; setBackgroundColor(0xFFE8E0F0.toInt()) }
+        status = texto("Toque em um botão para começar")
+        btnFoto = botao("Câmera") { photos.takePhoto() }
+        btnGaleria = botao("Galeria") { photos.pickPhoto() }
+        btnLocal = botao("Onde estou?") { ondeEstou() }
+
+        // UtilKit: máscara enquanto digita. TYPE_CLASS_PHONE abre o teclado numérico E aceita '.', '-' e '/' da máscara
+        cpf = campo("CPF").apply { mask(Mask.CPF) }
+        cep = campo("CEP").apply { mask(Mask.CEP) }
+        docStatus = texto("")
+        val conferir = {
+            docStatus.text = listOfNotNull(
+                cpf.text.takeIf { it.length == 14 }?.let { if (Cpf.isValid(it.toString())) "✓ CPF válido" else "✗ CPF inválido" },
+                cep.text.takeIf { it.length == 9 }?.let { if (Cep.isValid(it.toString())) "✓ CEP válido" else "✗ CEP inválido" },
+            ).joinToString("  ·  ")
         }
-        setContentView(LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(48, 96, 48, 48)
-            listOf(foto, status, cpf, btnFoto, btnGaleria, btnLocal, btnPix).forEach(::addView)
-        })
+        cpf.doAfterTextChanged { conferir() }
+        cep.doAfterTextChanged { conferir() }
+
+        val itens = listOf(Money.reais(12, 50), Money.parse("R$ 3,00")!!, Money.parse("0,10")!!, Money.parse("0,20")!!)
+        total = texto(
+            "Itens: " + itens.joinToString(" + ") { it.format() } +
+                "\nTotal: " + itens.sum().format() + "   (em Double: ${12.5 + 3.0 + 0.1 + 0.2})" +
+                "\nDividido por 3: " + itens.sum().split(3).joinToString(" + ") { it.format() } +
+                "\nGorjeta de 10%: " + itens.sum().percent(10).format()
+        )
+
+        qr = ImageView(this).apply { layoutParams = LinearLayout.LayoutParams(dp(150), dp(150)); visibility = View.GONE }
+        pixCode = texto("").apply { setTextIsSelectable(true); typeface = Typeface.MONOSPACE; setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f) }
+        btnPix = botao("Gerar Pix de R$ 25,90") {
+            val code = Pix.payload(key = "+5513991234567", name = "Quiosque do Ze", city = "Santos", amount = Money.parse("25,90"))
+            qr.setImageBitmap(Pix.qrCode(code, 400)); qr.visibility = View.VISIBLE; pixCode.text = code
+        }
+
+        val raiz = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(32), dp(16), dp(24))
+            addView(TextView(context).apply { text = "Keysed Kits"; setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f); typeface = Typeface.DEFAULT_BOLD })
+            addView(texto("DeviceKit + UtilKit · app de exemplo"))
+            addView(cartao("DeviceKit · foto e localização", linha(foto), linha(btnFoto, btnGaleria, btnLocal), status))
+            addView(cartao("UtilKit · máscaras e validação", cpf, cep, docStatus))
+            addView(cartao("UtilKit · dinheiro em centavos", total))
+            addView(cartao("UtilKit · Pix copia e cola", linha(btnPix), linha(qr), pixCode))
+        }
+        setContentView(ScrollView(this).apply { addView(raiz) })
     }
 
     private fun ondeEstou() = location.current(rationale = "A localização mostra a que distância você está do Gonzaga.") { r ->
@@ -69,5 +113,23 @@ class MainActivity : AppCompatActivity() {
             is LocationResult.PermissionDenied -> if (r.permanently) "Localização bloqueada: libere nas Configurações" else "Sem permissão de localização"
             LocationResult.Unavailable -> "Sem sinal de GPS"
         }
+    }
+
+    // --- montagem da tela (só layout) ---
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun texto(t: String) = TextView(this).apply { text = t; setPadding(0, dp(4), 0, dp(4)) }
+    private fun campo(h: String) = EditText(this).apply { hint = h; inputType = InputType.TYPE_CLASS_PHONE }
+    private fun botao(t: String, acao: () -> Unit) = MaterialButton(this).apply { text = t; setOnClickListener { acao() } }
+    private fun linha(vararg vs: View) = LinearLayout(this).apply {
+        gravity = Gravity.CENTER
+        vs.forEach { v -> addView(v); (v.layoutParams as LinearLayout.LayoutParams).marginEnd = dp(6) }
+    }
+    private fun cartao(titulo: String, vararg vs: View) = MaterialCardView(this).apply {
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) }
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(12), dp(16), dp(12))
+            addView(TextView(context).apply { text = titulo; typeface = Typeface.DEFAULT_BOLD; setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) })
+            vs.forEach(::addView)
+        })
     }
 }

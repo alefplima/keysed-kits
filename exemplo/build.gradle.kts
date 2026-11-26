@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -27,6 +28,8 @@ dependencies {
     implementation(libs.material)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.espresso.core)   // 3.5.x (que vem junto) quebra na API 37
+    testImplementation(libs.roborazzi)   // prints reais da tela para o README (docs/)
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.androidx.test.junit.ktx)
 }

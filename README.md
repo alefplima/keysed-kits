@@ -1,15 +1,29 @@
 # Keysed Kits
 
+[![DeviceKit no Maven Central](https://img.shields.io/maven-central/v/br.com.keysed/devicekit?label=devicekit)](https://central.sonatype.com/artifact/br.com.keysed/devicekit)
+[![UtilKit no Maven Central](https://img.shields.io/maven-central/v/br.com.keysed/utilkit?label=utilkit)](https://central.sonatype.com/artifact/br.com.keysed/utilkit)
+[![Licença Apache 2.0](https://img.shields.io/badge/licen%C3%A7a-Apache%202.0-blue)](LICENSE)
+
 Duas bibliotecas Android, em Kotlin, que tiram o código repetitivo dos apps do dia a dia:
 
 | Lib | Instalação | O que faz |
 |---|---|---|
-| **DeviceKit** | `implementation("br.com.keysed:devicekit:1.0.0")` | Câmera e galeria, permissões, localização e notificações |
-| **UtilKit** | `implementation("br.com.keysed:utilkit:1.0.0")` | CPF, CNPJ (inclusive alfanumérico), telefone e CEP com máscaras; dinheiro e datas pt-BR; consulta de CEP; Pix copia e cola + QR |
+| **[DeviceKit](devicekit/README.md)** | `implementation("br.com.keysed:devicekit:1.0.0")` | Câmera e galeria, permissões, localização e notificações |
+| **[UtilKit](utilkit/README.md)** | `implementation("br.com.keysed:utilkit:1.0.0")` | CPF, CNPJ (inclusive alfanumérico), telefone e CEP com máscaras; dinheiro e datas pt-BR; consulta de CEP; Pix copia e cola + QR |
 
 Requisitos: minSdk 24 e `mavenCentral()` (já vem nos projetos novos do Android Studio).
 
-## DeviceKit
+**Documentação completa, com caso de uso, código, imagem e problemas comuns de cada recurso:** [DeviceKit](devicekit/README.md) · [UtilKit](utilkit/README.md).
+
+<p align="center"><img src="docs/06_app_completo.png" width="360" alt="App de exemplo com quatro cartões: foto e localização (DeviceKit), máscaras, dinheiro e Pix (UtilKit)"></p>
+
+O app acima é o módulo [`exemplo`](exemplo/src/main/java/br/com/keysed/kits/exemplo/MainActivity.kt), e a imagem foi gerada pelo teste dele, sem emulador:
+
+```
+./gradlew :exemplo:testDebugUnitTest -Proborazzi.test.record=true   # atualiza docs/*.png
+```
+
+## DeviceKit em 30 segundos
 
 ```kotlin
 class MainActivity : AppCompatActivity() {
@@ -43,7 +57,7 @@ class MainActivity : AppCompatActivity() {
   - `LocationKit.source = { _, _ -> GeoPoint(...) }` simula o GPS.
   - No Windows, `PhotoKit.uriFor = { _, f -> Uri.fromFile(f) }`.
 
-## UtilKit
+## UtilKit em 30 segundos
 
 ```kotlin
 Cpf.isValid("529.982.247-25")            // true
